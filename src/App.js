@@ -1,47 +1,58 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { HashRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import MainSection from "./components/MainSection";
 import ServicesSection from "./components/ServicesSection";
 import Skills from "./components/Skills";
+import Experience from "./components/Experience";
 import Projects from "./components/Projects";
-import Testimonials from "./components/Testimonials";
 import Highlight from "./components/Highlight";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import './assets/css/style.css';
-import 'font-awesome/css/font-awesome.min.css';
-import useDarkMode from './hooks/useDarkMode';
+import useDarkMode from "./hooks/useDarkMode";
+import { scrollToSection } from "./utils/scrollToSection";
+import "./assets/css/style.css";
 
 function App() {
   const location = useLocation();
   const [isDarkMode, toggleDarkMode] = useDarkMode();
 
-  const showSidebar = location.pathname !== '/Contact' && location.pathname !== '/TermsAndConditions';
+  useEffect(() => {
+    const target = location.state?.scrollTo;
+    if (target) {
+      const t = setTimeout(() => scrollToSection(target), 50);
+      return () => clearTimeout(t);
+    }
+    window.scrollTo(0, 0);
+  }, [location]);
 
   return (
-    <div className={isDarkMode ? 'dark-mode' : ''}>
-      {showSidebar && <Header toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />}
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Header isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
 
-      <main>
+      <main id="main">
         <Routes>
-          <Route path="/" element={
-            <>
-              <MainSection />
-              <ServicesSection />
-              <Skills />
-              <Projects />
-              <Testimonials />
-              <Highlight />
-            </>
-          } />
-          
+          <Route
+            path="/"
+            element={
+              <>
+                <MainSection />
+                <ServicesSection />
+                <Skills />
+                <Experience />
+                <Projects />
+                <Highlight />
+              </>
+            }
+          />
           <Route path="/Contact" element={<Contact />} />
+          <Route path="*" element={<MainSection />} />
         </Routes>
       </main>
 
       <Footer />
-    </div>
+    </>
   );
 }
 
