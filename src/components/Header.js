@@ -36,7 +36,7 @@ function Header({ isDarkMode, toggleDarkMode }) {
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(entry.target.id);
         });
-      },
+      }, 
       { rootMargin: "-45% 0px -50% 0px" }
     );
     links.forEach(({ id }) => {
