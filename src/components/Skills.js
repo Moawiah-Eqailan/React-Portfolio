@@ -15,11 +15,11 @@ import {
   FaFigma,
 } from "react-icons/fa";
 import { FaRotate, FaLayerGroup, FaPlug, FaDatabase, FaBolt } from "react-icons/fa6";
+import { useLanguage } from "../context/LanguageContext";
 
 const groups = [
   {
-    title: "Frontend",
-    short: "Frontend",
+    id: "frontend",
     items: [
       { name: "HTML5", Icon: FaHtml5, color: "#E8512F" },
       { name: "CSS3", Icon: FaCss3Alt, color: "#3A7BF4" },
@@ -29,8 +29,7 @@ const groups = [
     ],
   },
   {
-    title: "Backend and database",
-    short: "Backend",
+    id: "backend",
     items: [
       { name: "PHP", Icon: FaPhp, color: "#777BB4" },
       { name: "Laravel", Icon: FaLaravel, color: "#E84332" },
@@ -42,8 +41,7 @@ const groups = [
     ],
   },
   {
-    title: "Tools and environment",
-    short: "Tools",
+    id: "tools",
     items: [
       { name: "VS Code", Icon: VscVscode, color: "#2F8FDB" },
       { name: "GitHub", Icon: FaGithub, color: "var(--ink)" },
@@ -54,8 +52,7 @@ const groups = [
     ],
   },
   {
-    title: "Development practices",
-    short: "Practices",
+    id: "practices",
     items: [
       { name: "Agile", Icon: FaRotate, color: "var(--accent)" },
       { name: "Waterfall", Icon: FaLayerGroup, color: "var(--accent)" },
@@ -64,34 +61,41 @@ const groups = [
 ];
 
 function Skills() {
-  const [filter, setFilter] = useState("All");
-  const visible = filter === "All" ? groups : groups.filter((g) => g.short === filter);
+  const { t } = useLanguage();
+  const s = t.skills;
+  const [filter, setFilter] = useState("all");
+  const visible = filter === "all" ? groups : groups.filter((g) => g.id === filter);
+
+  const filters = [
+    { id: "all", label: s.all },
+    ...groups.map((g) => ({ id: g.id, label: s.groups[g.id].short })),
+  ];
 
   return (
     <section className="section section-alt" id="Skills">
       <div className="container">
         <div className="section-head">
-          <h2 className="title">Skills</h2>
-          <p className="lead">The tools and methods I use every day.</p>
+          <h2 className="title">{s.title}</h2>
+          <p className="lead">{s.lead}</p>
         </div>
 
-        <div className="skill-filter" role="group" aria-label="Filter skills">
-          {["All", ...groups.map((g) => g.short)].map((name) => (
+        <div className="skill-filter" role="group" aria-label={s.filterLabel}>
+          {filters.map(({ id, label }) => (
             <button
-              key={name}
+              key={id}
               type="button"
-              className={filter === name ? "is-active" : ""}
-              aria-pressed={filter === name}
-              onClick={() => setFilter(name)}
+              className={filter === id ? "is-active" : ""}
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
             >
-              {name}
+              {label}
             </button>
           ))}
         </div>
 
-        {visible.map(({ title, items }) => (
-          <div className="skill-group" key={title}>
-            <h3>{title}</h3>
+        {visible.map(({ id, items }) => (
+          <div className="skill-group" key={id}>
+            <h3>{s.groups[id].title}</h3>
             <ul className="skill-grid">
               {items.map(({ name, Icon, color }) => (
                 <li className="skill" key={name} style={{ "--c": color }}>

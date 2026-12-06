@@ -2,7 +2,8 @@ import React, { useRef, useState } from "react";
 import Swal from "sweetalert2";
 import emailjs from "@emailjs/browser";
 import { Link, useNavigate } from "react-router-dom";
-import { FaArrowLeft } from "react-icons/fa6";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
+import { useLanguage } from "../context/LanguageContext";
 
 const EMAILJS = {
   serviceId: process.env.REACT_APP_EMAILJS_SERVICE_ID || "service_690jy0f",
@@ -12,16 +13,16 @@ const EMAILJS = {
 
 const EMPTY = { name: "", email: "", phone: "", subject: "", message: "" };
 
-function validate(data) {
+function validate(data, msg) {
   const errors = {};
-  if (data.name.trim().length < 3) errors.name = "Enter your full name (at least 3 characters).";
+  if (data.name.trim().length < 3) errors.name = msg.name;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim()) || data.email.length > 70)
-    errors.email = "Enter a valid email address, like name@example.com.";
+    errors.email = msg.email;
   const digits = data.phone.replace(/\D/g, "");
   if (!/^\+?[0-9\s-]+$/.test(data.phone.trim()) || digits.length < 8 || digits.length > 15)
-    errors.phone = "Enter a phone number with 8 to 15 digits.";
-  if (data.subject.trim().length < 3) errors.subject = "Add a short subject.";
-  if (data.message.trim().length < 10) errors.message = "Write at least 10 characters so I understand your request.";
+    errors.phone = msg.phone;
+  if (data.subject.trim().length < 3) errors.subject = msg.subject;
+  if (data.message.trim().length < 10) errors.message = msg.message;
   return errors;
 }
 
@@ -35,13 +36,17 @@ function swalTheme() {
 }
 
 const fields = [
-  { name: "name", label: "Full name", type: "text", autoComplete: "name" },
-  { name: "email", label: "Email address", type: "email", autoComplete: "email" },
-  { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel" },
-  { name: "subject", label: "Subject", type: "text", autoComplete: "off" },
+  { name: "name", type: "text", autoComplete: "name" },
+  { name: "email", type: "email", autoComplete: "email", dir: "ltr" },
+  { name: "phone", type: "tel", autoComplete: "tel", dir: "ltr" },
+  { name: "subject", type: "text", autoComplete: "off" },
 ];
 
 const Contact = () => {
+  const { t, isRtl } = useLanguage();
+  const c = t.contact;
+  const BackIcon = isRtl ? FaArrowRight : FaArrowLeft;
+
   const [formData, setFormData] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
@@ -56,7 +61,7 @@ const Contact = () => {
 
   const sendEmail = (e) => {
     e.preventDefault();
-    const found = validate(formData);
+    const found = validate(formData, c.errors);
     setErrors(found);
     if (Object.keys(found).length) {
       form.current.querySelector("[aria-invalid='true']")?.focus();
@@ -83,10 +88,10 @@ const Contact = () => {
       .then(() => {
         setFormData(EMPTY);
         return Swal.fire({
-          title: "Message sent",
-          text: "Thanks! I'll get back to you as soon as I can.",
+          title: c.success.title,
+          text: c.success.text,
           icon: "success",
-          confirmButtonText: "Back to home",
+          confirmButtonText: c.success.confirm,
           ...swalTheme(),
         });
       })
@@ -96,11 +101,11 @@ const Contact = () => {
       .catch((error) => {
         console.error("EmailJS error:", error);
         Swal.fire({
-          title: "Message not sent",
-          text: "Something went wrong while sending. Check your connection and try again, or email me directly.",
-          footer: error?.text ? `Details: ${error.status ?? ""} ${error.text}` : undefined,
+          title: c.failure.title,
+          text: c.failure.text,
+          footer: error?.text ? `${c.failure.details}: ${error.status ?? ""} ${error.text}` : undefined,
           icon: "error",
-          confirmButtonText: "Try again",
+          confirmButtonText: c.failure.confirm,
           ...swalTheme(),
         });
       })
@@ -111,24 +116,25 @@ const Contact = () => {
     <section className="section contact-page" id="Contact">
       <div className="container contact-wrap">
         <Link to="/" className="back-link">
-          <FaArrowLeft aria-hidden="true" /> Back to home
+          <BackIcon aria-hidden="true" /> {c.back}
         </Link>
 
         <div className="section-head">
-          <h2 className="title">Let's work together</h2>
-          <p className="lead">Tell me about your project and I'll reply by email.</p>
+          <h2 className="title">{c.title}</h2>
+          <p className="lead">{c.lead}</p>
         </div>
 
         <form ref={form} onSubmit={sendEmail} className="contact-form" noValidate>
           <div className="form-grid">
-            {fields.map(({ name, label, type, autoComplete }) => (
+            {fields.map(({ name, type, autoComplete, dir }) => (
               <div className="field" key={name}>
-                <label htmlFor={`f-${name}`}>{label}</label>
+                <label htmlFor={`f-${name}`}>{c.fields[name]}</label>
                 <input
                   id={`f-${name}`}
                   className="form-input"
                   type={type}
                   name={name}
+                  dir={dir}
                   value={formData[name]}
                   onChange={handleChange}
                   autoComplete={autoComplete}
@@ -145,7 +151,7 @@ const Contact = () => {
             ))}
 
             <div className="field field-wide">
-              <label htmlFor="f-message">Your message</label>
+              <label htmlFor="f-message">{c.fields.message}</label>
               <textarea
                 id="f-message"
                 className="form-input"
@@ -165,7 +171,7 @@ const Contact = () => {
           </div>
 
           <button className="btn btn-primary submit-btn" type="submit" disabled={sending}>
-            {sending ? "Sending…" : "Send message"}
+            {sending ? c.sending : c.send}
           </button>
         </form>
       </div>

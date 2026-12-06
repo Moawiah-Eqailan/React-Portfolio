@@ -10,25 +10,28 @@ import Highlight from "./components/Highlight";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import useDarkMode from "./hooks/useDarkMode";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { scrollToSection } from "./utils/scrollToSection";
 import "./assets/css/style.css";
+import "./assets/css/i18n.css";
 
 function App() {
   const location = useLocation();
   const [isDarkMode, toggleDarkMode] = useDarkMode();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const target = location.state?.scrollTo;
     if (target) {
-      const t = setTimeout(() => scrollToSection(target), 50);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => scrollToSection(target), 50);
+      return () => clearTimeout(timer);
     }
     window.scrollTo(0, 0);
   }, [location]);
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <Header isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
 
       <main id="main">
@@ -58,8 +61,10 @@ function App() {
 
 export default function WrappedApp() {
   return (
-    <Router>
-      <App />
-    </Router>
+    <LanguageProvider>
+      <Router>
+        <App />
+      </Router>
+    </LanguageProvider>
   );
 }

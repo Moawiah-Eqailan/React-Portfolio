@@ -15,17 +15,12 @@ import {
 import { GrMysql } from "react-icons/gr";
 import { SiMariadb, SiPostgresql } from "react-icons/si";
 import { FaPlug } from "react-icons/fa6";
+import { useLanguage } from "../context/LanguageContext";
 
 const services = [
+  { id: "web", Icon: FaLaptopCode, tech: [] },
   {
-    title: "Web Development",
-    text: "Complete web applications, from requirements and design to development and delivery.",
-    Icon: FaLaptopCode,
-    tech: [],
-  },
-  {
-    title: "Front End",
-    text: "Responsive, user-friendly interfaces built with clean and appealing UI design.",
+    id: "front",
     Icon: FaCode,
     tech: [
       { name: "HTML5", Icon: FaHtml5, color: "#E8512F" },
@@ -36,8 +31,7 @@ const services = [
     ],
   },
   {
-    title: "Back End",
-    text: "Efficient server-side logic, REST APIs and integrations, including custom Moodle LMS development.",
+    id: "back",
     Icon: FaServer,
     tech: [
       { name: "PHP", Icon: FaPhp, color: "#777BB4" },
@@ -46,8 +40,7 @@ const services = [
     ],
   },
   {
-    title: "Database",
-    text: "SQL database design, integration and queries for efficient data handling.",
+    id: "db",
     Icon: FaDatabase,
     tech: [
       { name: "MySQL", Icon: GrMysql, color: "#00758F" },
@@ -58,33 +51,39 @@ const services = [
 ];
 
 function ServicesSection() {
+  const { t } = useLanguage();
+  const s = t.services;
+
   return (
     <section className="section" id="Services">
       <div className="container">
         <div className="section-head">
-          <h2 className="title">Services</h2>
-          <p className="lead">What I can build for you, end to end.</p>
+          <h2 className="title">{s.title}</h2>
+          <p className="lead">{s.lead}</p>
         </div>
 
         <ul className="service-list">
-          {services.map(({ title, text, Icon, tech }) => (
-            <li className="service" key={title}>
-              <span className="service-icon" aria-hidden="true">
-                <Icon />
-              </span>
-              <div className="service-body">
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-              <ul className="tech-row" aria-label={`${title} technologies`}>
-                {tech.map(({ name, Icon: T, color }) => (
-                  <li key={name} title={name} style={{ "--c": color }}>
-                    <T aria-label={name} />
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+          {services.map(({ id, Icon, tech }) => {
+            const { title, text } = s.items[id];
+            return (
+              <li className="service" key={id}>
+                <span className="service-icon" aria-hidden="true">
+                  <Icon />
+                </span>
+                <div className="service-body">
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+                <ul className="tech-row" aria-label={s.techLabel(title)}>
+                  {tech.map(({ name, Icon: T, color }) => (
+                    <li key={name} title={name} style={{ "--c": color }}>
+                      <T aria-label={name} />
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

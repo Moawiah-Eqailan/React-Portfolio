@@ -1,17 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { FaMoon, FaSun, FaBars, FaXmark } from "react-icons/fa6";
+import { FaMoon, FaSun, FaBars, FaXmark, FaLanguage } from "react-icons/fa6";
 import { scrollToSection } from "../utils/scrollToSection";
+import { useLanguage } from "../context/LanguageContext";
 
-const links = [
-  { id: "Services", label: "Services" },
-  { id: "Skills", label: "Skills" },
-  { id: "Experience", label: "Experience" },
-  { id: "Projects", label: "Projects" },
-  { id: "Highlight", label: "About" },
-];
+const linkIds = ["Services", "Skills", "Experience", "Projects", "Highlight"];
 
 function Header({ isDarkMode, toggleDarkMode }) {
+  const { t, toggleLang } = useLanguage();
+  const h = t.header;
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
@@ -36,10 +33,10 @@ function Header({ isDarkMode, toggleDarkMode }) {
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(entry.target.id);
         });
-      }, 
+      },
       { rootMargin: "-45% 0px -50% 0px" }
     );
-    links.forEach(({ id }) => {
+    linkIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -60,16 +57,16 @@ function Header({ isDarkMode, toggleDarkMode }) {
   return (
     <header className={`site-header${scrolled || menuOpen ? " is-scrolled" : ""}`}>
       <div className="container header-inner">
-        <Link to="/" className="logo" aria-label="Moawiah, home">
-          Moawiah<span>.</span>
+        <Link to="/" className="logo" aria-label={h.logoLabel}>
+          {h.logoName}<span>.</span>
         </Link>
 
         <nav
           id="site-nav"
           className={`nav${menuOpen ? " is-open" : ""}`}
-          aria-label="Primary navigation"
+          aria-label={h.primaryNav}
         >
-          {links.map(({ id, label }) => (
+          {linkIds.map((id) => (
             <a
               key={id}
               href={`#/`}
@@ -77,23 +74,33 @@ function Header({ isDarkMode, toggleDarkMode }) {
               className={active === id ? "is-active" : ""}
               aria-current={active === id ? "true" : undefined}
             >
-              {label}
+              {h.nav[id]}
             </a>
           ))}
           <Link
             to="/Contact"
             className={`nav-cta${contactActive ? " is-active" : ""}`}
           >
-            Contact
+            {h.contact}
           </Link>
         </nav>
 
         <div className="header-actions">
           <button
             type="button"
+            onClick={toggleLang}
+            className="icon-btn lang-btn"
+            aria-label={t.language.switchLabel}
+            title={t.language.switchLabel}
+          >
+            <FaLanguage aria-hidden="true" />
+            <span lang={t.language.switchLang}>{t.language.switchText}</span>
+          </button>
+          <button
+            type="button"
             onClick={toggleDarkMode}
             className="icon-btn"
-            aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={isDarkMode ? h.toLight : h.toDark}
           >
             {isDarkMode ? <FaSun /> : <FaMoon />}
           </button>
@@ -101,7 +108,7 @@ function Header({ isDarkMode, toggleDarkMode }) {
             type="button"
             className="icon-btn menu-btn"
             onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? h.closeMenu : h.openMenu}
             aria-expanded={menuOpen}
             aria-controls="site-nav"
           >

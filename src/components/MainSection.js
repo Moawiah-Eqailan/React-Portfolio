@@ -2,23 +2,24 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { FaLinkedin, FaGithub, FaDownload } from "react-icons/fa6";
 import { scrollToSection } from "../utils/scrollToSection";
+import { useLanguage } from "../context/LanguageContext";
 
 function MainSection() {
+  const { t } = useLanguage();
+  const h = t.hero;
+
   return (
     <section className="hero" id="Home">
       <div className="container hero-grid">
         <div className="hero-content">
           <p className="status">
             <span className="status-dot" aria-hidden="true" />
-            Available for opportunities
+            {h.status}
           </p>
-          <p className="hero-hello">Hello, I'm</p>
-          <h1>Moawiah Eqailan</h1>
-          <h2>Full-Stack Developer</h2>
-          <p className="hero-description">
-            PHP Developer at Knowledge Beams, building user-centric web
-            applications with PHP, Laravel, MySQL and React.
-          </p>
+          <p className="hero-hello">{h.hello}</p>
+          <h1>{h.name}</h1>
+          <h2>{h.role}</h2>
+          <p className="hero-description">{h.description}</p>
 
           <div className="hero-actions">
             <button
@@ -26,21 +27,21 @@ function MainSection() {
               className="btn btn-primary"
               onClick={() => scrollToSection("Projects")}
             >
-              View my work
+              {h.viewWork}
             </button>
             <a
               className="btn btn-ghost"
               href={`${process.env.PUBLIC_URL}/Moawiah_Eqailan-CV.pdf`}
               download
             >
-              <FaDownload aria-hidden="true" /> Download CV
+              <FaDownload aria-hidden="true" /> {h.downloadCv}
             </a>
             <Link to="/Contact" className="btn btn-ghost">
-              Contact me
+              {h.contactMe}
             </Link>
           </div>
 
-          <div className="social-icons" aria-label="Social profiles">
+          <div className="social-icons" aria-label={h.socialLabel}>
             <a
               href="https://github.com/Moawiah-Eqailan"
               target="_blank"

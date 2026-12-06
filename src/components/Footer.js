@@ -6,23 +6,27 @@ import {
   FaPhone,
   FaLocationDot,
 } from "react-icons/fa6";
+import { useLanguage } from "../context/LanguageContext";
 
 function Footer() {
+  const { t } = useLanguage();
+  const f = t.footer;
+
   return (
     <footer className="footer">
       <div className="container footer-inner">
         <p className="footer-title">
-          © {new Date().getFullYear()} Moawiah Eqailan
+          © {new Date().getFullYear()} {f.owner}
         </p>
 
         <ul className="contact-info">
           <li>
             <FaLocationDot aria-hidden="true" />
-            <span>Jordan</span>
+            <span>{f.location}</span>
           </li>
           <li>
             <FaEnvelope aria-hidden="true" />
-            <a href="mailto:moawiah.eqailan@gmail.com">
+            <a href="mailto:moawiah.eqailan@gmail.com" dir="ltr">
               moawiah.eqailan@gmail.com
             </a>
           </li>

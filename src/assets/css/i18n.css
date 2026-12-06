@@ -1,0 +1,56 @@
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap");
+
+.lang-btn {
+  width: auto;
+  min-width: 42px;
+  padding: 0 14px;
+  gap: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.lang-btn svg { font-size: 1.05rem; }
+
+@media (max-width: 480px) {
+  .lang-btn { padding: 0 12px; }
+  .lang-btn span { display: none; }
+}
+
+:root[dir="rtl"] {
+  --font-display: "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-body: "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .logo { letter-spacing: 0; }
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3 { line-height: 1.4; }
+
+[dir="rtl"] .skip-link { left: auto; right: 16px; }
+
+[dir="rtl"] .timeline-body {
+  padding-left: 0;
+  padding-right: 32px;
+  border-left: 0;
+  border-right: 2px solid var(--line);
+}
+[dir="rtl"] .timeline-body::before { left: auto; right: -7px; }
+
+[dir="rtl"] .bullets li { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .bullets li::before { left: auto; right: 0; }
+
+[dir="rtl"] .quote-mark { right: auto; left: 26px; }
+[dir="rtl"] .quote blockquote { padding-right: 0; padding-left: 36px; }
+
+[dir="rtl"] .modal-close { right: auto; left: 0; }
+[dir="rtl"] .chips small { margin-left: 0; margin-right: 6px; }
+
+[dir="rtl"] .form-input[dir="ltr"] { text-align: right; }
